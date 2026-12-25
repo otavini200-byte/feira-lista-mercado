@@ -1,0 +1,2439 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#105c43">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Feira">
+
+<title>Feira - Lista de Mercado</title>
+
+<style>
+
+/* ==============================
+   CONFIGURAÇÕES VISUAIS
+============================== */
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+    --verde: #105c43;
+    --verde-claro: #e5f4eb;
+    --fundo: #f5f7f5;
+    --texto: #18392e;
+    --cinza: #66796f;
+    --borda: #dce5df;
+}
+
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont,
+                 "Segoe UI", Arial, sans-serif;
+    background: var(--fundo);
+    color: var(--texto);
+}
+
+button, input, select, textarea {
+    font: inherit;
+    min-width: 0;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    border-radius: 14px;
+    min-height: 46px;
+    padding: 12px 16px;
+    font-weight: 600;
+    transition: background .2s;
+}
+
+button:active {
+    opacity: .78;
+}
+
+button:disabled {
+    opacity: .45;
+    cursor: default;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: 3px solid #d6a538;
+    outline-offset: 2px;
+}
+
+input, textarea, select {
+    border: 1px solid var(--borda);
+    background: white;
+    color: var(--texto);
+    border-radius: 12px;
+    min-height: 44px;
+    padding: 12px;
+    font-size: 16px;
+    max-width: 100%;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+header {
+    background: white;
+    border-bottom: 1px solid var(--borda);
+}
+
+.topo {
+    max-width: 900px;
+    margin: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 18px;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: 800;
+    color: var(--verde);
+    letter-spacing: -1px;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+    padding: 20px 16px 110px;
+}
+
+h1 {
+    font-size: 28px;
+    letter-spacing: -.8px;
+    overflow-wrap: anywhere;
+}
+
+h2 {
+    font-size: 21px;
+}
+
+.verde {
+    background: var(--verde);
+    color: white;
+}
+
+.claro {
+    background: var(--verde-claro);
+    color: var(--verde);
+}
+
+.branco {
+    background: white;
+    color: var(--verde);
+    border: 1px solid var(--borda);
+}
+
+.vermelho {
+    background: #fce8e8;
+    color: #aa2929;
+}
+
+.largura {
+    width: 100%;
+}
+
+.aviso {
+    text-align: center;
+    color: var(--cinza);
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 23px 0;
+}
+
+.erro {
+    padding: 14px;
+    background: #ffe4d5;
+    color: #922f12;
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+/* ==============================
+   TELA INICIAL
+============================== */
+
+.vazio {
+    background: linear-gradient(160deg, #edf8e8, white);
+    padding: 45px 20px;
+    text-align: center;
+    border-radius: 25px;
+    border: 1px solid var(--borda);
+}
+
+.ilustracao {
+    font-size: 85px;
+    margin-bottom: 15px;
+}
+
+.vazio p {
+    color: var(--cinza);
+    line-height: 1.6;
+}
+
+.historico {
+    display: grid;
+    gap: 15px;
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+}
+
+.cartao-lista {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: white;
+    border-radius: 20px;
+    padding: 20px;
+    border: 1px solid var(--borda);
+    color: var(--texto);
+    box-shadow: 0 3px 10px #14362006;
+}
+
+.cartao-lista strong {
+    display: block;
+    font-size: 21px;
+    overflow-wrap: anywhere;
+    margin-bottom: 8px;
+}
+
+.data {
+    color: var(--cinza);
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.etiquetas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
+}
+
+.etiqueta {
+    border-radius: 20px;
+    background: var(--verde-claro);
+    padding: 6px 10px;
+    font-size: 12px;
+    color: #28523e;
+}
+
+/* ==============================
+   PROGRESSO DA COMPRA
+============================== */
+
+.titulo-lista {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.titulo-lista button {
+    background: transparent;
+    color: var(--texto);
+    padding: 5px;
+}
+
+#nomeLista {
+    font-size: 26px;
+    text-align: left;
+    overflow-wrap: anywhere;
+    font-weight: 800;
+}
+
+.voltar {
+    padding-left: 0;
+    background: transparent;
+    color: var(--verde);
+}
+
+.progresso {
+    background: linear-gradient(125deg, #084934, #197452);
+    color: white;
+    padding: 23px;
+    border-radius: 23px;
+    margin: 18px 0;
+}
+
+.resumo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+#contagem {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+#porcentagem {
+    color: #d6fa9c;
+    font-size: 26px;
+    font-weight: 800;
+}
+
+.barra {
+    height: 11px;
+    background: #ffffff35;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 16px 0;
+}
+
+.barra-interna {
+    height: 100%;
+    width: 0;
+    background: #d6fa9c;
+    border-radius: 20px;
+    transition: width .3s;
+}
+
+.cartao-lista .barra {
+    background: #e5eee7;
+}
+
+.cartao-lista .barra-interna {
+    background: #26865f;
+}
+
+#restantes {
+    font-size: 14px;
+    color: #def4e7;
+}
+
+.totais {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid #ffffff45;
+}
+
+.totais div {
+    flex: 1;
+    font-size: 13px;
+}
+
+.totais strong {
+    display: block;
+    font-size: 20px;
+    margin-top: 5px;
+}
+
+/* ==============================
+   BOTÕES E PESQUISA
+============================== */
+
+.acoes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.acoes button {
+    padding: 14px 6px;
+}
+
+#limpar {
+    grid-column: 1 / -1;
+}
+
+#busca {
+    width: 100%;
+    margin: 16px 0 8px;
+    min-height: 49px;
+}
+
+.opcao-valores {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 46px;
+    font-size: 14px;
+    color: var(--verde);
+    font-weight: 600;
+}
+
+.opcao-valores input {
+    width: 23px;
+    height: 23px;
+    min-height: auto;
+    accent-color: var(--verde);
+}
+
+/* ==============================
+   PRODUTOS
+============================== */
+
+.produto {
+    background: white;
+    border: 1px solid var(--borda);
+    border-radius: 19px;
+    margin-bottom: 12px;
+    padding: 12px;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 5px;
+}
+
+.caixa {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+}
+
+.caixa input {
+    width: 26px;
+    height: 26px;
+    min-height: auto;
+    margin: 0;
+    accent-color: var(--verde);
+    cursor: pointer;
+}
+
+.nome-produto {
+    width: 100%;
+    border: none;
+    padding: 4px;
+    font-size: 17px;
+    font-weight: 650;
+    background: transparent;
+    text-overflow: ellipsis;
+}
+
+.comprado .nome-produto {
+    text-decoration: line-through;
+    color: #87978f;
+}
+
+.comprado {
+    background: #f0f5f1;
+}
+
+.excluir {
+    background: transparent;
+    color: #85948b;
+    font-size: 21px;
+    min-width: 44px;
+    padding: 0;
+}
+
+.categoria {
+    grid-column: 2 / 4;
+    justify-self: start;
+    max-width: 100%;
+    background: var(--verde-claro);
+    color: var(--verde);
+    border: none;
+    border-radius: 13px;
+    padding: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.quantidade {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 5px;
+}
+
+.quantidade button {
+    flex: 0 0 44px;
+    min-height: 44px;
+    padding: 0;
+    font-size: 23px;
+    background: #edf4ef;
+    color: var(--verde);
+}
+
+.campo-quantidade {
+    width: 65px;
+    padding: 4px;
+    text-align: center;
+    border: none;
+    font-weight: 700;
+}
+
+.unidade {
+    flex: 1;
+    min-width: 0;
+    padding: 6px;
+}
+
+.preco {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-top: 8px;
+    font-size: 14px;
+}
+
+.preco input {
+    width: 105px;
+}
+
+.subtotal {
+    margin-left: auto;
+    font-weight: bold;
+    color: var(--verde);
+}
+
+/* ==============================
+   JANELAS E NOTIFICAÇÕES
+============================== */
+
+dialog {
+    width: min(440px, 94vw);
+    max-height: 90vh;
+    border: none;
+    border-radius: 23px;
+    padding: 23px;
+    color: var(--texto);
+    box-shadow: 0 15px 65px #0003;
+}
+
+dialog::backdrop {
+    background: #082e237a;
+}
+
+dialog h2 {
+    margin-top: 0;
+}
+
+dialog textarea {
+    width: 100%;
+    min-height: 120px;
+    resize: vertical;
+}
+
+dialog p {
+    font-size: 14px;
+    color: var(--cinza);
+    line-height: 1.6;
+}
+
+.botoes-modal {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.botoes-modal button {
+    flex: 1;
+}
+
+.menu {
+    display: grid;
+    gap: 10px;
+}
+
+#notificacao {
+    position: fixed;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    background: #173f32;
+    color: white;
+    padding: 9px 16px;
+    border-radius: 16px;
+    width: min(92%, 420px);
+    z-index: 100;
+    box-shadow: 0 6px 25px #0002;
+}
+
+#desfazer {
+    color: #d6fa9c;
+    background: transparent;
+    padding: 5px;
+}
+
+#previa {
+    max-height: 165px;
+    overflow-y: auto;
+    color: var(--verde);
+    line-height: 1.7;
+    font-size: 14px;
+}
+
+#transcricao {
+    padding: 15px;
+    border-radius: 12px;
+    background: #edf5ef;
+    margin: 15px 0;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+@media (min-width: 700px) {
+    .acoes {
+        grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    #limpar {
+        grid-column: auto;
+    }
+
+    .produto {
+        grid-template-columns:
+            44px minmax(0, 1fr) 285px 44px;
+    }
+
+    .excluir {
+        grid-column: 4;
+        grid-row: 1 / 3;
+    }
+
+    .categoria {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    .quantidade {
+        grid-column: 3;
+        grid-row: 1 / 3;
+    }
+
+    .preco {
+        grid-column: 2 / 4;
+    }
+}
+
+@media (max-width: 360px) {
+    .container {
+        padding: 15px 10px 100px;
+    }
+
+    .produto {
+        padding: 8px;
+    }
+
+    .progresso {
+        padding: 17px;
+    }
+
+    #contagem {
+        font-size: 17px;
+    }
+
+    #porcentagem {
+        font-size: 22px;
+    }
+
+    .acoes button {
+        font-size: 14px;
+    }
+
+    .campo-quantidade {
+        width: 53px;
+    }
+
+    .unidade {
+        font-size: 14px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="topo">
+        <div class="logo">🛒 Feira</div>
+        <button class="verde" id="novaLista">
+            + Nova lista
+        </button>
+    </div>
+</header>
+
+<main class="container">
+
+    <div id="armazenamento" class="aviso" role="status">
+        Suas listas ficam salvas automaticamente
+        neste aparelho e navegador.
+    </div>
+
+    <!-- TELA INICIAL -->
+
+    <section id="inicio">
+        <h1>Minhas listas</h1>
+
+        <div id="semListas" class="vazio">
+            <div class="ilustracao">🛍️</div>
+
+            <h2>Sua primeira compra começa aqui</h2>
+
+            <p>
+                Crie sua lista de mercado, adicione
+                os produtos por voz ou digitando e
+                acompanhe suas compras.
+            </p>
+
+            <button class="verde" id="primeiraLista">
+                + Criar primeira lista
+            </button>
+        </div>
+
+        <div id="historico" class="historico"></div>
+    </section>
+
+    <!-- TELA DE COMPRAS -->
+
+    <section id="compras" hidden>
+
+        <button class="voltar" id="voltar">
+            ← Minhas listas
+        </button>
+
+        <div class="titulo-lista">
+            <button id="nomeLista" title="Renomear lista">
+            </button>
+
+            <button id="opcoes" aria-label="Opções da lista">
+                •••
+            </button>
+        </div>
+
+        <div class="progresso" aria-live="polite">
+
+            <div class="resumo">
+                <span id="contagem"></span>
+                <span id="porcentagem"></span>
+            </div>
+
+            <div class="barra">
+                <div id="barra" class="barra-interna"></div>
+            </div>
+
+            <div id="restantes"></div>
+
+            <div id="totais" class="totais" hidden>
+                <div>
+                    Total da lista
+                    <strong id="totalLista">R$ 0,00</strong>
+                </div>
+                <div>
+                    Já comprado
+                    <strong id="totalComprado">R$ 0,00</strong>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="acoes">
+
+            <button class="verde" id="adicionar">
+                + Adicionar item
+            </button>
+
+            <button class="claro" id="falar">
+                🎙️ Falar itens
+            </button>
+
+            <button class="branco" id="limpar">
+                Limpar comprados
+            </button>
+
+        </div>
+
+        <input
+            id="busca"
+            type="search"
+            placeholder="🔍 Buscar produto..."
+            aria-label="Buscar produto"
+        >
+
+        <label class="opcao-valores">
+            <input type="checkbox" id="mostrarValores">
+            Mostrar valores em R$
+        </label>
+
+        <div id="produtos"></div>
+
+        <div id="semProdutos" class="vazio">
+            Nenhum produto adicionado.
+        </div>
+
+    </section>
+
+</main>
+
+<!-- JANELA UNIVERSAL -->
+
+<dialog id="modal">
+    <form id="formulario">
+
+        <h2 id="tituloModal"></h2>
+
+        <div id="conteudoModal"></div>
+
+        <div class="botoes-modal">
+            <button
+                type="button"
+                class="branco"
+                id="cancelar"
+            >
+                Cancelar
+            </button>
+
+            <button
+                type="submit"
+                class="verde"
+                id="confirmar"
+            >
+                Salvar
+            </button>
+        </div>
+
+    </form>
+</dialog>
+
+<!-- NOTIFICAÇÃO DESFAZER -->
+
+<div id="notificacao" hidden>
+    <span id="mensagem" role="status"></span>
+    <button id="desfazer">Desfazer</button>
+</div>
+
+<script>
+
+/* ==============================
+   CONFIGURAÇÕES DO APLICATIVO
+============================== */
+
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+const prefixo = "feira_app_";
+
+const banco = new Map();
+
+let listaAtual = null;
+let armazenamentoBloqueado = false;
+let temporizador;
+let vozAtual = null;
+
+function identificador() {
+    return Date.now().toString(36) +
+        Math.random().toString(36).slice(2);
+}
+
+function normalizar(texto) {
+    return String(texto)
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim();
+}
+
+function escapar(texto) {
+    return String(texto)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+}
+
+function moeda(valor) {
+    return (valor / 100).toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
+}
+
+function formatarQuantidade(valor) {
+    return Number(valor).toLocaleString("pt-BR", {
+        maximumFractionDigits: 8,
+        useGrouping: false
+    });
+}
+
+/* ==============================
+   SALVAMENTO AUTOMÁTICO
+============================== */
+
+function avisarBloqueio() {
+    armazenamentoBloqueado = true;
+
+    $("armazenamento").classList.add("erro");
+
+    $("armazenamento").textContent =
+        "O armazenamento está bloqueado. " +
+        "As alterações podem ser perdidas " +
+        "ao fechar ou recarregar a página.";
+}
+
+function carregarDados() {
+    try {
+        const teste = prefixo + identificador();
+
+        localStorage.setItem(teste, "1");
+        localStorage.removeItem(teste);
+
+        for (const chave of Object.keys(localStorage)) {
+            if (chave.startsWith(prefixo)) {
+                banco.set(
+                    chave.slice(prefixo.length),
+                    JSON.parse(localStorage.getItem(chave))
+                );
+            }
+        }
+    } catch {
+        avisarBloqueio();
+    }
+}
+
+function salvar(chave, valor) {
+    if (valor === null) {
+        banco.delete(chave);
+    } else {
+        banco.set(chave, valor);
+    }
+
+    if (armazenamentoBloqueado) return;
+
+    try {
+        if (valor === null) {
+            localStorage.removeItem(prefixo + chave);
+        } else {
+            localStorage.setItem(
+                prefixo + chave,
+                JSON.stringify(valor)
+            );
+        }
+    } catch {
+        avisarBloqueio();
+    }
+}
+
+function obterProdutos(id = listaAtual) {
+    return [...banco.values()]
+        .filter(item => item && item.lista === id)
+        .sort((a, b) => a.ordem - b.ordem);
+}
+
+function obterLista() {
+    return banco.get(listaAtual);
+}
+
+window.addEventListener("storage", evento => {
+    if (armazenamentoBloqueado) return;
+
+    if (evento.key === null) {
+        banco.clear();
+    } else if (evento.key.startsWith(prefixo)) {
+        const chave = evento.key.slice(prefixo.length);
+
+        try {
+            const valor = localStorage.getItem(evento.key);
+
+            if (valor === null) {
+                banco.delete(chave);
+            } else {
+                banco.set(chave, JSON.parse(valor));
+            }
+        } catch {
+            avisarBloqueio();
+            return;
+        }
+    } else {
+        return;
+    }
+
+    if (listaAtual && !obterLista()) {
+        $("modal").close();
+        abrirInicio();
+    } else if (listaAtual) {
+        atualizarProdutos();
+    } else {
+        mostrarHistorico();
+    }
+});
+
+/* ==============================
+   CATEGORIAS AUTOMÁTICAS
+============================== */
+
+const categorias = [
+    "Hortifrúti",
+    "Açougue",
+    "Padaria",
+    "Frios e laticínios",
+    "Mercearia",
+    "Bebidas",
+    "Congelados",
+    "Limpeza",
+    "Higiene e beleza",
+    "Outros"
+];
+
+const cores = [
+    "#e0f3d0",
+    "#ffe4df",
+    "#fff0cc",
+    "#e1edff",
+    "#f7ead7",
+    "#d9f4f4",
+    "#e3e8ff",
+    "#dcf5eb",
+    "#f4e0f8",
+    "#e9efeb"
+];
+
+const palavras = [
+    "banana maca pera uva laranja tomate cebola alho " +
+    "batata cenoura beterraba alface couve brocolis " +
+    "morango abacaxi abacate limao limoes manga " +
+    "melancia mamao milho pepino pimentao mandioca " +
+    "abobora abobrinha chuchu repolho espinafre " +
+    "coentro salsa cebolinha kiwi maracuja berinjela " +
+    "rucula fruta verdura legume inhame gengibre",
+
+    "carne frango peixe bife peito alcatra picanha " +
+    "costela linguica bacon porco lombo patinho " +
+    "file bisteca salmao tilapia camarao acem " +
+    "coxa sobrecoxa pernil contrafile",
+
+    "pao paes bolo sonho baguete torrada rosca " +
+    "croissant broa bisnaga",
+
+    "leite queijo iogurte yogurte manteiga margarina " +
+    "presunto mussarela mucarela requeijao ricota " +
+    "salame mortadela nata coalhada parmesao",
+
+    "arroz feijao feijoes macarrao macarroes " +
+    "biscoito bolacha chocolate tapioca cuscuz " +
+    "farinha cafe acucar sal oleo azeite vinagre " +
+    "ovo aveia granola cereal mel molho ketchup " +
+    "maionese lentilha ervilha fuba massa tempero " +
+    "amendoim pipoca gelatina fermento sardinha " +
+    "atum canela pimenta cha achocolatado geleia " +
+    "doce mostarda azeitona castanha",
+
+    "agua suco cerveja vinho refrigerante guarana " +
+    "vodka energetico bebida whisky cachaca",
+
+    "sorvete picole pizza lasanha nuggets " +
+    "hamburguer congelado acai",
+
+    "detergente sabao saboes desinfetante amaciante " +
+    "esponja alvejante vassoura rodo pano cloro " +
+    "limpador desengordurante multiuso",
+
+    "sabonete shampoo xampu condicionador " +
+    "desodorante escova fralda absorvente barbeador " +
+    "hidratante perfume cotonete algodao protetor " +
+    "enxaguante",
+
+    "pilha fosforo vela racao guardanapo"
+];
+
+const produtosConhecidos = new Map();
+
+palavras.forEach((grupo, indice) => {
+    grupo.split(" ").forEach(palavra => {
+        produtosConhecidos.set(palavra, indice);
+        produtosConhecidos.set(palavra + "s", indice);
+    });
+});
+
+const compostos = new Map(Object.entries({
+    "batata palha": 4,
+    "batata frita congelada": 6,
+    "batata doce": 0,
+    "milho verde": 0,
+    "milho em conserva": 4,
+    "creme de barbear": 8,
+    "creme dental": 8,
+    "pasta de dente": 8,
+    "escova de dente": 8,
+    "escovas de dente": 8,
+    "papel higienico": 8,
+    "papel toalha": 7,
+    "agua sanitaria": 7,
+    "saco de lixo": 7,
+    "lava roupas": 7,
+    "creme de leite": 3,
+    "leite condensado": 4,
+    "leite em po": 4,
+    "pao de queijo": 2,
+    "pao de alho": 2,
+    "pao de alho e ervas": 2,
+    "pao frances": 2,
+    "paes franceses": 2,
+    "suco de limao": 5,
+    "suco de laranja": 5,
+    "iogurte de morango": 3,
+    "sorvete de morango": 6,
+    "peito de frango": 1,
+    "peito de peru": 3,
+    "carne moida": 1,
+    "doce de leite": 4,
+    "oleo de soja": 4,
+    "molho de tomate": 4,
+    "couve flor": 0,
+    "cheiro verde": 0
+}));
+
+function tamanhoProduto(tokens, inicio) {
+    const limite = Math.min(6, tokens.length - inicio);
+
+    for (let n = limite; n >= 2; n--) {
+        const nome = tokens.slice(inicio, inicio + n).join(" ");
+
+        if (compostos.has(nome)) return n;
+    }
+
+    return produtosConhecidos.has(tokens[inicio]) ? 1 : 0;
+}
+
+function classificar(nome, unidade = 0) {
+    const texto = normalizar(nome);
+    const chave = "categoria_" + texto;
+
+    if (banco.has(chave)) {
+        return banco.get(chave);
+    }
+
+    if (texto === "milho" && unidade === 12) {
+        return 4;
+    }
+
+    const tokens = texto.split(/[\s-]+/);
+
+    for (let i = 0; i < tokens.length; i++) {
+        const tamanho = tamanhoProduto(tokens, i);
+
+        if (tamanho > 1) {
+            return compostos.get(
+                tokens.slice(i, i + tamanho).join(" ")
+            );
+        }
+
+        if (tamanho === 1) {
+            return produtosConhecidos.get(tokens[i]);
+        }
+    }
+
+    return 9;
+}
+
+/* ==============================
+   QUANTIDADES E UNIDADES
+============================== */
+
+const unidades = [
+    ["un", "un", "unidade unidades und"],
+    ["kg", "kg", "quilo quilos kilo kilos quilograma quilogramas"],
+    ["g", "g", "grama gramas gr"],
+    ["L", "L", "litro litros lt"],
+    ["ml", "ml", "mililitro mililitros"],
+    ["maço", "maços"],
+    ["pé", "pés"],
+    ["rolo", "rolos"],
+    ["bandeja", "bandejas"],
+    ["pacote", "pacotes", "pct"],
+    ["dúzia", "dúzias"],
+    ["garrafa", "garrafas"],
+    ["lata", "latas"],
+    ["caixa", "caixas"],
+    ["saco", "sacos"],
+    ["pote", "potes"],
+    ["barra", "barras"],
+    ["fardo", "fardos"],
+    ["par", "pares"],
+    ["peça", "peças"],
+    ["fatia", "fatias"],
+    ["cartela", "cartelas"]
+];
+
+const mapaUnidades = new Map();
+
+unidades.forEach(([singular, plural, outras = ""], indice) => {
+    normalizar(singular + " " + plural + " " + outras)
+        .split(/\s+/)
+        .forEach(nome => mapaUnidades.set(nome, indice));
+});
+
+const numeros = {
+    zero: 0,
+    um: 1,
+    uma: 1,
+    dois: 2,
+    duas: 2,
+    tres: 3,
+    quatro: 4,
+    cinco: 5,
+    seis: 6,
+    sete: 7,
+    oito: 8,
+    nove: 9,
+    dez: 10,
+    onze: 11,
+    doze: 12,
+    treze: 13,
+    quatorze: 14,
+    catorze: 14,
+    quinze: 15,
+    dezesseis: 16,
+    dezessete: 17,
+    dezoito: 18,
+    dezenove: 19,
+    vinte: 20,
+    trinta: 30,
+    quarenta: 40,
+    cinquenta: 50,
+    sessenta: 60,
+    setenta: 70,
+    oitenta: 80,
+    noventa: 90,
+    cem: 100,
+    cento: 100,
+    duzentos: 200,
+    duzentas: 200,
+    trezentos: 300,
+    trezentas: 300,
+    quatrocentos: 400,
+    quatrocentas: 400,
+    quinhentos: 500,
+    quinhentas: 500,
+    seiscentos: 600,
+    seiscentas: 600,
+    setecentos: 700,
+    setecentas: 700,
+    oitocentos: 800,
+    oitocentas: 800,
+    novecentos: 900,
+    novecentas: 900,
+    mil: 1000,
+    meio: 0.5,
+    meia: 0.5
+};
+
+function lerNumero(texto) {
+    if (/^\d+(?:[.,]\d+)?$/.test(texto)) {
+        return Number(texto.replace(",", "."));
+    }
+
+    return Object.hasOwn(numeros, texto)
+        ? numeros[texto]
+        : null;
+}
+
+function interpretarInicio(tokens, inicio) {
+    let i = inicio;
+    let quantidade = lerNumero(tokens[i]);
+    let unidade = 0;
+
+    if (quantidade !== null) {
+        i++;
+
+        let ultimo = quantidade;
+
+        while (tokens[i] === "e") {
+            const proximo = lerNumero(tokens[i + 1]);
+
+            if (proximo === null) break;
+
+            const podeSomar =
+                proximo === 0.5 ||
+                (ultimo >= 100 && proximo < 100) ||
+                (ultimo >= 20 && ultimo % 10 === 0 && proximo < 10);
+
+            if (!podeSomar) break;
+
+            quantidade += proximo;
+            ultimo = proximo;
+            i += 2;
+        }
+    }
+
+    if (
+        mapaUnidades.has(tokens[i]) &&
+        (
+            quantidade !== null ||
+            tokens[i + 1] === "de" ||
+            (tokens[i].length > 2 && i + 1 < tokens.length)
+        )
+    ) {
+        unidade = mapaUnidades.get(tokens[i]);
+        i++;
+
+        if (
+            tokens[i] === "e" &&
+            ["meio", "meia"].includes(tokens[i + 1])
+        ) {
+            quantidade = (quantidade ?? 1) + 0.5;
+            i += 2;
+        }
+    }
+
+    if (i > inicio && tokens[i] === "de") {
+        i++;
+    }
+
+    return {
+        posicao: i,
+        quantidade: quantidade > 0 ? quantidade : 1,
+        unidade
+    };
+}
+
+/* ==============================
+   INTERPRETAÇÃO DE TEXTO E VOZ
+============================== */
+
+function interpretarProdutos(texto) {
+    const resultado = [];
+
+    const partes = texto
+        .replace(/([^0-9]),/g, "$1;")
+        .replace(/(\d)(?=[a-zA-ZÀ-ÿ])/g, "$1 ")
+        .split(/,(?=\D|$)|[;\n]+|\.(?!\d)/);
+
+    for (const parte of partes) {
+        const originais = parte
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean);
+
+        const tokens = originais.map(normalizar);
+
+        let inicio = 0;
+
+        while (inicio < tokens.length) {
+            if (tokens[inicio] === "e") {
+                inicio++;
+                continue;
+            }
+
+            const dados = interpretarInicio(tokens, inicio);
+
+            let i = dados.posicao;
+
+            if (i >= tokens.length) {
+                resultado.push({
+                    nome: "",
+                    quantidade: dados.quantidade,
+                    unidade: dados.unidade,
+                    incompleto: true
+                });
+                break;
+            }
+
+            let fim = i;
+
+            while (fim < tokens.length) {
+                const tamanho = tamanhoProduto(tokens, fim);
+
+                if (fim > i) {
+                    if (
+                        tokens[fim] === "e" &&
+                        (
+                            lerNumero(tokens[fim + 1]) !== null ||
+                            tamanhoProduto(tokens, fim + 1) ||
+                            mapaUnidades.has(tokens[fim + 1])
+                        )
+                    ) {
+                        break;
+                    }
+
+                    if (
+                        lerNumero(tokens[fim]) !== null &&
+                        !["de", "tipo", "numero"].includes(tokens[fim - 1])
+                    ) {
+                        break;
+                    }
+
+                    const ligacoes = [
+                        "e", "de", "da", "do", "com",
+                        "sem", "em", "para", "ao", "a"
+                    ];
+
+                    if (
+                        tamanho &&
+                        !ligacoes.includes(tokens[fim - 1])
+                    ) {
+                        break;
+                    }
+                }
+
+                fim += tamanho || 1;
+            }
+
+            const nome = originais.slice(i, fim).join(" ");
+
+            if (nome) {
+                resultado.push({
+                    nome,
+                    quantidade: dados.quantidade,
+                    unidade: dados.unidade,
+                    incompleto: false
+                });
+            }
+
+            inicio = fim;
+        }
+    }
+
+    return resultado;
+}
+
+/* ==============================
+   JANELAS
+============================== */
+
+function abrirModal(titulo, conteudo, botao, acao) {
+    $("tituloModal").textContent = titulo;
+    $("conteudoModal").innerHTML = conteudo;
+    $("confirmar").textContent = botao || "";
+    $("confirmar").hidden = !botao;
+
+    $("formulario").onsubmit = evento => {
+        evento.preventDefault();
+
+        if (!botao || !acao) return;
+
+        const proximo = acao();
+
+        if (proximo === false) return;
+
+        $("modal").close();
+
+        if (typeof proximo === "function") {
+            proximo();
+        }
+    };
+
+    if (!$("modal").open) {
+        $("modal").showModal();
+    }
+
+    const campo = $("conteudoModal")
+        .querySelector("input, textarea, button");
+
+    if (campo) {
+        campo.focus();
+        campo.select?.();
+    }
+}
+
+$("cancelar").onclick = () => $("modal").close();
+
+function notificar(mensagem, acao) {
+    clearTimeout(temporizador);
+
+    $("mensagem").textContent = mensagem;
+    $("notificacao").hidden = false;
+    $("desfazer").hidden = !acao;
+
+    $("desfazer").onclick = () => {
+        if (acao) acao();
+        $("notificacao").hidden = true;
+    };
+
+    temporizador = setTimeout(() => {
+        if (document.activeElement !== $("desfazer")) {
+            $("notificacao").hidden = true;
+        }
+    }, 8000);
+}
+
+/* ==============================
+   GERENCIAMENTO DE LISTAS
+============================== */
+
+function criarLista(nome, origem = null) {
+    const id = "lista_" + identificador();
+
+    salvar(id, {
+        id,
+        nome,
+        tipo: "lista",
+        data: Date.now(),
+        valores: origem?.valores || false
+    });
+
+    if (origem) {
+        obterProdutos(origem.id).forEach((item, indice) => {
+            const novoId = "produto_" + identificador();
+
+            salvar(novoId, {
+                ...item,
+                id: novoId,
+                lista: id,
+                comprado: false,
+                ordem: Date.now() + indice / 1000
+            });
+        });
+    }
+
+    abrirLista(id);
+}
+
+function janelaLista(modo = "Nova lista") {
+    const antiga = obterLista();
+
+    let nome = "";
+
+    if (modo === "Renomear lista") {
+        nome = antiga.nome;
+    }
+
+    if (modo === "Duplicar lista") {
+        nome = antiga.nome + " (cópia)";
+    }
+
+    abrirModal(
+        modo,
+        `
+        <label>
+            Nome da lista
+            <input
+                id="campoLista"
+                class="largura"
+                maxlength="100"
+                required
+                placeholder="Ex.: Compras do mês"
+                value="${escapar(nome)}"
+            >
+        </label>
+        `,
+        "Salvar",
+        () => {
+            const novoNome = $("campoLista").value.trim();
+
+            if (!novoNome) return false;
+
+            return () => {
+                if (modo === "Renomear lista") {
+                    salvar(listaAtual, {
+                        ...obterLista(),
+                        nome: novoNome
+                    });
+
+                    atualizarProdutos();
+
+                } else {
+                    criarLista(
+                        novoNome,
+                        modo === "Duplicar lista" ? antiga : null
+                    );
+                }
+            };
+        }
+    );
+}
+
+function abrirInicio() {
+    listaAtual = null;
+
+    $("inicio").hidden = false;
+    $("compras").hidden = true;
+    $("notificacao").hidden = true;
+    $("produtos").replaceChildren();
+
+    mostrarHistorico();
+
+    window.scrollTo(0, 0);
+}
+
+function abrirLista(id) {
+    listaAtual = id;
+
+    $("inicio").hidden = true;
+    $("compras").hidden = false;
+    $("notificacao").hidden = true;
+    $("busca").value = "";
+    $("produtos").replaceChildren();
+
+    atualizarProdutos();
+
+    $("nomeLista").focus();
+    window.scrollTo(0, 0);
+}
+
+function mostrarHistorico() {
+    const listas = [...banco.values()]
+        .filter(item => item?.tipo === "lista")
+        .sort((a, b) => b.data - a.data);
+
+    $("semListas").hidden = listas.length > 0;
+    $("historico").replaceChildren();
+
+    listas.forEach(lista => {
+        const produtos = obterProdutos(lista.id);
+
+        const comprados = produtos.filter(
+            item => item.comprado
+        ).length;
+
+        const porcentagem = produtos.length
+            ? Math.round(comprados / produtos.length * 100)
+            : 0;
+
+        const pendentes = [...new Set(
+            produtos
+                .filter(item => !item.comprado)
+                .map(item => classificar(item.nome, item.unidade))
+        )];
+
+        const cartao = document.createElement("button");
+
+        cartao.className = "cartao-lista";
+
+        cartao.innerHTML = `
+            <strong>${escapar(lista.nome)} ›</strong>
+
+            <span class="data">
+                ${new Date(lista.data).toLocaleDateString("pt-BR")}
+            </span>
+
+            <div class="barra">
+                <div
+                    class="barra-interna"
+                    style="width:${porcentagem}%">
+                </div>
+            </div>
+
+            ${comprados} de ${produtos.length} comprados
+            · ${porcentagem}%
+
+            <div class="etiquetas">
+                ${
+                    pendentes.length
+                    ? pendentes.map(indice => `
+                        <span
+                            class="etiqueta"
+                            style="background:${cores[indice]}">
+                            ${categorias[indice]}
+                        </span>
+                    `).join("")
+                    : produtos.length
+                        ? "✅ Compra concluída"
+                        : "Lista vazia"
+                }
+            </div>
+        `;
+
+        cartao.onclick = () => abrirLista(lista.id);
+
+        $("historico").appendChild(cartao);
+    });
+}
+
+$("novaLista").onclick = () => janelaLista();
+
+$("primeiraLista").onclick = () => janelaLista();
+
+$("voltar").onclick = abrirInicio;
+
+$("nomeLista").onclick = () => janelaLista("Renomear lista");
+
+$("opcoes").onclick = () => {
+    abrirModal(
+        "Opções da lista",
+        `
+        <div class="menu">
+            <button type="button" class="claro" id="renomear">
+                ✏️ Renomear lista
+            </button>
+
+            <button type="button" class="claro" id="duplicar">
+                📋 Duplicar lista
+            </button>
+
+            <button type="button" class="vermelho" id="excluirLista">
+                🗑️ Excluir lista
+            </button>
+        </div>
+        `,
+        null,
+        null
+    );
+
+    $("renomear").onclick = () => janelaLista("Renomear lista");
+
+    $("duplicar").onclick = () => janelaLista("Duplicar lista");
+
+    $("excluirLista").onclick = () => {
+        abrirModal(
+            "Excluir lista?",
+            `<p>Deseja excluir a lista
+            <strong>${escapar(obterLista().nome)}</strong>
+            e todos os seus produtos?</p>`,
+            "Excluir",
+            () => () => {
+                obterProdutos().forEach(item => salvar(item.id, null));
+                salvar(listaAtual, null);
+                abrirInicio();
+            }
+        );
+    };
+};
+
+/* ==============================
+   ADICIONAR PRODUTOS
+============================== */
+
+function adicionarProdutos(texto = "", aviso = "") {
+    abrirModal(
+        "Adicionar produtos",
+        `
+        <textarea
+            id="entradaProdutos"
+            required
+            placeholder="2 leites, 1 kg de arroz, 500g de carne, uma dúzia de ovos"
+        ></textarea>
+
+        <p>
+            Separe os produtos por vírgula ou
+            coloque um produto por linha.
+        </p>
+
+        <div id="previa" aria-live="polite"></div>
+
+        <p id="avisoEntrada">${escapar(aviso)}</p>
+        `,
+        "Adicionar",
+        () => {
+            const itens = interpretarProdutos(
+                $("entradaProdutos").value
+            );
+
+            if (!itens.length || itens.some(i => i.incompleto)) {
+                $("avisoEntrada").textContent =
+                    "Informe o nome do produto. " +
+                    "Exemplo: 200 gramas de queijo.";
+
+                return false;
+            }
+
+            return () => {
+                const horario = Date.now();
+
+                itens.forEach((item, indice) => {
+                    const id = "produto_" + identificador();
+
+                    salvar(id, {
+                        id,
+                        lista: listaAtual,
+                        nome: item.nome,
+                        quantidade: item.quantidade,
+                        unidade: item.unidade,
+                        comprado: false,
+                        preco: null,
+                        ordem: horario + indice / 1000
+                    });
+                });
+
+                $("busca").value = "";
+
+                atualizarProdutos();
+
+                $("produtos").lastElementChild?.scrollIntoView({
+                    block: "nearest"
+                });
+            };
+        }
+    );
+
+    $("entradaProdutos").value = texto;
+
+    $("entradaProdutos").oninput = () => {
+        const itens = interpretarProdutos(
+            $("entradaProdutos").value
+        );
+
+        $("previa").innerHTML = itens.map(item => {
+            const unidade =
+                unidades[item.unidade][item.quantidade > 1 ? 1 : 0];
+
+            return `
+                <div>
+                    ${formatarQuantidade(item.quantidade)}
+                    ${unidade} ·
+                    ${escapar(item.nome || "Falta o produto")}
+                </div>
+            `;
+        }).join("");
+    };
+
+    $("entradaProdutos").oninput();
+}
+
+$("adicionar").onclick = () => adicionarProdutos();
+
+/* ==============================
+   PROGRESSO E VALORES
+============================== */
+
+function atualizarResumo() {
+    const itens = obterProdutos();
+
+    const comprados = itens.filter(item => item.comprado);
+
+    const percentual = itens.length
+        ? Math.round(comprados.length / itens.length * 100)
+        : 0;
+
+    const restantes = itens.length - comprados.length;
+
+    $("contagem").textContent =
+        `${comprados.length} de ${itens.length} comprados`;
+
+    $("porcentagem").textContent = percentual + "%";
+
+    $("barra").style.width = percentual + "%";
+
+    $("restantes").textContent =
+        !itens.length
+            ? "Adicione seu primeiro produto"
+            : restantes === 0
+                ? "✅ Compra concluída!"
+                : restantes === 1
+                    ? "1 item restante"
+                    : `${restantes} itens restantes`;
+
+    $("limpar").disabled = comprados.length === 0;
+
+    const calcular = lista => lista.reduce(
+        (total, item) =>
+            total + Math.round((item.preco || 0) * item.quantidade),
+        0
+    );
+
+    $("totalLista").textContent = moeda(calcular(itens));
+
+    $("totalComprado").textContent = moeda(calcular(comprados));
+
+    $("mostrarValores").checked = obterLista().valores;
+
+    $("totais").hidden = !obterLista().valores;
+}
+
+$("mostrarValores").onchange = () => {
+    salvar(listaAtual, {
+        ...obterLista(),
+        valores: $("mostrarValores").checked
+    });
+
+    atualizarProdutos();
+};
+
+/* ==============================
+   EXCLUIR E DESFAZER
+============================== */
+
+function removerProdutos(itens) {
+    if (!itens.length) return;
+
+    const listaOrigem = listaAtual;
+
+    itens.forEach(item => salvar(item.id, null));
+
+    atualizarProdutos();
+
+    $("adicionar").focus({preventScroll: true});
+
+    notificar(
+        itens.length === 1
+            ? "Produto excluído"
+            : `${itens.length} produtos removidos`,
+        () => {
+            if (!banco.has(listaOrigem)) return;
+
+            itens.forEach(item => salvar(item.id, item));
+
+            if (listaAtual === listaOrigem) {
+                atualizarProdutos();
+
+                $(itens[0].id)?.querySelector("input")?.focus();
+            }
+        }
+    );
+}
+
+$("limpar").onclick = () => {
+    removerProdutos(
+        obterProdutos().filter(item => item.comprado)
+    );
+};
+
+/* ==============================
+   DESENHO DE CADA PRODUTO
+============================== */
+
+function desenharProduto(item) {
+    let linha = $(item.id);
+
+    const nova = !linha;
+
+    if (nova) {
+        linha = document.createElement("article");
+
+        linha.id = item.id;
+        linha.className = "produto";
+
+        linha.innerHTML = `
+            <label class="caixa">
+                <input type="checkbox" class="check">
+            </label>
+
+            <input class="nome-produto" maxlength="180">
+
+            <button class="excluir">✕</button>
+
+            <select class="categoria">
+                ${categorias.map((nome, indice) =>
+                    `<option value="${indice}">${nome}</option>`
+                ).join("")}
+            </select>
+
+            <div class="quantidade">
+                <select class="unidade"></select>
+
+                <button class="menos">−</button>
+
+                <input
+                    class="campo-quantidade"
+                    inputmode="decimal"
+                >
+
+                <button class="mais">+</button>
+            </div>
+
+            <div class="preco">
+                <span>R$</span>
+
+                <input
+                    class="valor"
+                    inputmode="decimal"
+                    placeholder="0,00"
+                >
+
+                <span class="por-unidade"></span>
+                <span class="subtotal"></span>
+            </div>
+        `;
+
+        $("produtos").appendChild(linha);
+    }
+
+    const buscar = seletor => linha.querySelector(seletor);
+
+    const check = buscar(".check");
+    const nome = buscar(".nome-produto");
+    const categoria = buscar(".categoria");
+    const unidade = buscar(".unidade");
+    const quantidade = buscar(".campo-quantidade");
+    const valor = buscar(".valor");
+    const menos = buscar(".menos");
+    const mais = buscar(".mais");
+    const excluir = buscar(".excluir");
+
+    const indiceCategoria = classificar(
+        item.nome,
+        item.unidade
+    );
+
+    linha.classList.toggle("comprado", item.comprado);
+
+    check.checked = item.comprado;
+
+    check.setAttribute(
+        "aria-label",
+        (item.comprado ? "Desmarcar " : "Marcar ") +
+        item.nome + " como comprado"
+    );
+
+    nome.setAttribute("aria-label", "Nome de " + item.nome);
+
+    quantidade.setAttribute(
+        "aria-label",
+        "Quantidade de " + item.nome
+    );
+
+    categoria.setAttribute(
+        "aria-label",
+        "Categoria de " + item.nome
+    );
+
+    unidade.setAttribute(
+        "aria-label",
+        "Unidade de " + item.nome
+    );
+
+    excluir.setAttribute("aria-label", "Excluir " + item.nome);
+
+    menos.setAttribute("aria-label", "Diminuir " + item.nome);
+
+    mais.setAttribute("aria-label", "Aumentar " + item.nome);
+
+    valor.setAttribute(
+        "aria-label",
+        "Preço unitário de " + item.nome
+    );
+
+    if (document.activeElement !== nome) {
+        nome.value = item.nome;
+    }
+
+    if (document.activeElement !== quantidade) {
+        quantidade.value = formatarQuantidade(item.quantidade);
+    }
+
+    categoria.value = indiceCategoria;
+    categoria.style.background = cores[indiceCategoria];
+
+    const plural = item.quantidade > 1;
+
+    if (unidade.dataset.plural !== String(plural)) {
+        unidade.innerHTML = unidades.map((u, indice) =>
+            `<option value="${indice}">
+                ${u[plural ? 1 : 0]}
+            </option>`
+        ).join("");
+
+        unidade.dataset.plural = String(plural);
+    }
+
+    unidade.value = item.unidade;
+
+    buscar(".preco").hidden = !obterLista().valores;
+
+    if (document.activeElement !== valor) {
+        valor.value = item.preco === null
+            ? ""
+            : (item.preco / 100).toFixed(2).replace(".", ",");
+    }
+
+    buscar(".por-unidade").textContent =
+        "por " + unidades[item.unidade][0];
+
+    buscar(".subtotal").textContent =
+        item.preco === null
+            ? ""
+            : moeda(Math.round(item.preco * item.quantidade));
+
+    if (!nova) return;
+
+    function obter() {
+        return banco.get(linha.id);
+    }
+
+    function alterar(dados) {
+        if (!obter()) return;
+
+        const atualizado = {
+            ...obter(),
+            ...dados
+        };
+
+        salvar(linha.id, atualizado);
+
+        desenharProduto(atualizado);
+
+        atualizarResumo();
+    }
+
+    check.onchange = () => {
+        alterar({comprado: check.checked});
+    };
+
+    nome.oninput = () => {
+        if (nome.value.trim()) {
+            alterar({nome: nome.value.trim()});
+        }
+    };
+
+    nome.onblur = () => {
+        if (obter()) nome.value = obter().nome;
+    };
+
+    quantidade.oninput = () => {
+        const numero = Number(
+            quantidade.value.replace(",", ".")
+        );
+
+        if (Number.isFinite(numero) && numero > 0) {
+            alterar({quantidade: numero});
+        }
+    };
+
+    quantidade.onblur = () => {
+        if (obter()) {
+            quantidade.value =
+                formatarQuantidade(obter().quantidade);
+        }
+    };
+
+    unidade.onchange = () => {
+        alterar({unidade: Number(unidade.value)});
+    };
+
+    categoria.onchange = () => {
+        if (!obter()) return;
+
+        salvar(
+            "categoria_" + normalizar(obter().nome),
+            Number(categoria.value)
+        );
+
+        atualizarProdutos();
+    };
+
+    menos.onclick = () => {
+        const atual = obter();
+
+        if (!atual) return;
+
+        if (atual.quantidade > 1) {
+            alterar({
+                quantidade:
+                    Number((atual.quantidade - 1).toFixed(8))
+            });
+        }
+    };
+
+    mais.onclick = () => {
+        const atual = obter();
+
+        if (!atual) return;
+
+        alterar({
+            quantidade:
+                Number((atual.quantidade + 1).toFixed(8))
+        });
+    };
+
+    valor.oninput = () => {
+        const texto = valor.value.trim()
+            .replace(/^R\$\s*/, "")
+            .replace(/\.(?=\d{3}(?:[.,]|$))/g, "")
+            .replace(",", ".");
+
+        if (texto === "") {
+            alterar({preco: null});
+            return;
+        }
+
+        if (/^\d+(\.\d{0,2})?$/.test(texto)) {
+            alterar({
+                preco: Math.round(Number(texto) * 100)
+            });
+        }
+    };
+
+    valor.onblur = () => {
+        if (obter()) desenharProduto(obter());
+    };
+
+    excluir.onclick = () => {
+        if (obter()) removerProdutos([obter()]);
+    };
+
+    [nome, quantidade, valor].forEach(campo => {
+        campo.onkeydown = evento => {
+            if (evento.key === "Enter") {
+                campo.blur();
+                check.focus();
+            }
+        };
+    });
+}
+
+/* ==============================
+   BUSCA E ATUALIZAÇÃO
+============================== */
+
+function filtrarProdutos() {
+    const consulta = normalizar($("busca").value);
+
+    let visiveis = 0;
+
+    for (const linha of $("produtos").children) {
+        const item = banco.get(linha.id);
+
+        linha.hidden =
+            !item ||
+            !normalizar(item.nome).includes(consulta);
+
+        if (!linha.hidden) visiveis++;
+    }
+
+    $("semProdutos").hidden = visiveis > 0;
+
+    $("semProdutos").textContent = consulta
+        ? "Nenhum produto encontrado."
+        : "Sua lista está vazia. Adicione um produto!";
+}
+
+$("busca").oninput = filtrarProdutos;
+
+function atualizarProdutos() {
+    if (!obterLista()) {
+        abrirInicio();
+        return;
+    }
+
+    $("nomeLista").textContent =
+        obterLista().nome + " ✎";
+
+    const produtos = obterProdutos();
+
+    for (const linha of [...$("produtos").children]) {
+        const item = banco.get(linha.id);
+
+        if (!item || item.lista !== listaAtual) {
+            linha.remove();
+        }
+    }
+
+    produtos.forEach((item, indice) => {
+        desenharProduto(item);
+
+        const linha = $(item.id);
+
+        if ($("produtos").children[indice] !== linha) {
+            $("produtos").insertBefore(
+                linha,
+                $("produtos").children[indice] || null
+            );
+        }
+    });
+
+    atualizarResumo();
+    filtrarProdutos();
+}
+
+/* ==============================
+   RECONHECIMENTO DE VOZ
+============================== */
+
+const ajudaVoz =
+    "No iPhone, permita o acesso ao microfone " +
+    "e ao reconhecimento de fala no Safari. " +
+    "Se necessário, use o microfone do teclado. " +
+    "O reconhecimento de voz pode precisar de internet.";
+
+function encerrarVoz() {
+    const sessao = vozAtual;
+
+    vozAtual = null;
+
+    if (sessao) {
+        clearTimeout(sessao.tempo);
+
+        try {
+            sessao.reconhecimento.abort();
+        } catch {}
+    }
+}
+
+$("modal").addEventListener("close", () => {
+    if (!$("modal").open) encerrarVoz();
+});
+
+$("modal").addEventListener("cancel", encerrarVoz);
+
+$("falar").onclick = () => {
+    const Reconhecimento =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    if (!Reconhecimento) {
+        adicionarProdutos(
+            "",
+            "Este navegador não oferece reconhecimento " +
+            "de voz. " + ajudaVoz
+        );
+
+        return;
+    }
+
+    abrirModal(
+        "🎙️ Falar produtos",
+        `
+        <p id="estadoVoz" role="status">
+            Toque em Falar e diga seus produtos.
+        </p>
+
+        <div id="transcricao">
+            Exemplo: dois leites, um quilo de tomate,
+            uma dúzia de ovos.
+        </div>
+
+        <button
+            type="button"
+            id="controleVoz"
+            class="verde largura"
+        >
+            🎙️ Falar
+        </button>
+
+        <p>${ajudaVoz}</p>
+        `,
+        null,
+        null
+    );
+
+    $("controleVoz").onclick = () => {
+        if (vozAtual) {
+            const sessao = vozAtual;
+
+            $("controleVoz").disabled = true;
+
+            $("estadoVoz").textContent =
+                "Finalizando reconhecimento...";
+
+            sessao.tempo = setTimeout(
+                sessao.finalizar,
+                3500
+            );
+
+            try {
+                sessao.reconhecimento.stop();
+            } catch {}
+
+            return;
+        }
+
+        let reconhecimento;
+
+        try {
+            reconhecimento = new Reconhecimento();
+        } catch {
+            adicionarProdutos("", ajudaVoz);
+            return;
+        }
+
+        const sessao = {
+            reconhecimento,
+            texto: "",
+            erro: "",
+            tempo: null
+        };
+
+        vozAtual = sessao;
+
+        reconhecimento.lang = "pt-BR";
+        reconhecimento.continuous = true;
+        reconhecimento.interimResults = true;
+
+        $("estadoVoz").textContent = "Ouvindo...";
+        $("transcricao").textContent = "";
+        $("controleVoz").textContent = "⏹ Parar";
+
+        reconhecimento.onresult = evento => {
+            if (vozAtual !== sessao) return;
+
+            const texto = Array.from(
+                evento.results,
+                resultado => resultado[0].transcript.trim()
+            ).join(" ").trim();
+
+            if (texto) {
+                sessao.texto = texto;
+            }
+
+            $("transcricao").textContent = sessao.texto;
+        };
+
+        sessao.finalizar = () => {
+            if (vozAtual !== sessao) return;
+
+            encerrarVoz();
+
+            if (!$("modal").open) return;
+
+            if (sessao.texto.trim()) {
+                adicionarProdutos(sessao.texto);
+
+            } else {
+                $("controleVoz").disabled = false;
+
+                $("controleVoz").textContent = "🎙️ Falar";
+
+                $("estadoVoz").textContent =
+                    sessao.erro ||
+                    "Não ouvi nada. Tente novamente.";
+            }
+        };
+
+        reconhecimento.onend = sessao.finalizar;
+
+        reconhecimento.onerror = evento => {
+            if (vozAtual !== sessao) return;
+
+            if (evento.error === "not-allowed") {
+                sessao.erro =
+                    "Permissão do microfone negada. " +
+                    "Verifique as configurações do navegador.";
+
+            } else if (evento.error === "network") {
+                sessao.erro =
+                    "Verifique sua conexão com a internet.";
+
+            } else if (evento.error !== "no-speech") {
+                sessao.erro =
+                    "Não foi possível utilizar o microfone.";
+            }
+
+            if (!sessao.tempo) {
+                sessao.tempo = setTimeout(
+                    sessao.finalizar,
+                    1200
+                );
+            }
+        };
+
+        try {
+            reconhecimento.start();
+
+        } catch {
+            sessao.erro = "Microfone indisponível.";
+            sessao.finalizar();
+        }
+    };
+};
+
+/* ==============================
+   INICIALIZAÇÃO DO APLICATIVO
+============================== */
+
+carregarDados();
+abrirInicio();
+
+</script>
+
+</body>
+</html>

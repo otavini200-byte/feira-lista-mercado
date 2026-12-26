@@ -1,6 +1,6 @@
 # Feira - Lista de Mercado
 
-Aplicativo de lista de compras em português, feito com HTML, CSS e JavaScript sem dependências. Os dados ficam salvos no armazenamento local do navegador; não são sincronizados entre aparelhos.
+Aplicativo de lista de compras em português, feito com HTML, CSS e JavaScript sem dependências. Sem configuração, os dados ficam salvos no armazenamento local do navegador. Para sincronizar entre aparelhos, configure o Firebase Web no bloco `firebaseConfig` do `index.html`; o app usa o Firestore.
 
 ## Publicar no GitHub Pages
 
